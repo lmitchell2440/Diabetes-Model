@@ -53,7 +53,8 @@ h2 {
   --section-color: #8a6a4a;
 }
 
-form {
+form,
+.results-card {
   background: #1b252c;
   border: 2px solid var(--section-color, #3b4a54);
   border-radius: 10px;
@@ -101,7 +102,8 @@ select {
   margin-top: 2rem;
 }
 
-.form-actions button[type="submit"] {
+.form-actions button[type="submit"],
+button.primary-action {
   margin-left: auto;
 }
 
@@ -116,8 +118,48 @@ button {
   cursor: pointer;
 }
 
-button[type="submit"] {
+button[type="submit"],
+button.primary-action {
   background: #1f5f8b;
   border-color: #1f5f8b;
   color: #fff;
+}
+
+.results-card h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.results-metrics {
+  margin: 2rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid #2c3a43;
+}
+
+.results-metrics div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.results-metrics dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.results-actions {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+button:focus-visible {
+  outline: 3px solid #a6d9f5;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

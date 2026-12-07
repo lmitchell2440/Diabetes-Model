@@ -2,11 +2,12 @@ from contextlib import asynccontextmanager
 from typing import Optional, Union
 import logging
 import pickle
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel  # no longer needed here; remove if you like
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    with open("./model.pkl", "rb") as f:
+    with Path(__file__).with_name("model.pkl").open("rb") as f:
         app.state.bundle = pickle.load(f)
     logger.info("Model loaded successfully")
     yield

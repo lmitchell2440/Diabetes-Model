@@ -1,0 +1,14 @@
+[
+  {
+    "id": "INCOME_BASE",
+    "question": "What is your annual household income in USD?",
+    "qtype": "numeric",
+    "answers": "numeric"
+  },
+  {
+    "id": "HOUSEHOLD_SIZE",
+    "question": "What is the size of your Household?",
+    "qtype": "numeric",
+    "answers": "numeric"
+  }
+]

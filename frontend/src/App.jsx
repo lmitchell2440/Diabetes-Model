@@ -54,6 +54,7 @@ export default function App() {
   };
 
   const handleSubmit = async (answers) => {
+    if (status === "submitting") return;
     const updated = saveSection(answers);
     if (!isLast) {
       setStep(step + 1);
@@ -70,7 +71,18 @@ export default function App() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setResult(await res.json());
+      const prediction = await res.json();
+      if (
+        typeof prediction?.flagged !== "boolean" ||
+        !Number.isFinite(prediction.probability) ||
+        prediction.probability < 0 ||
+        prediction.probability > 1 ||
+        !Number.isFinite(prediction.threshold) ||
+        prediction.threshold < 0 ||
+        prediction.threshold > 1
+      )
+        throw new Error("Invalid prediction response");
+      setResult(prediction);
       setStatus("done");
     } catch (err) {
       console.error(err);
@@ -84,21 +96,19 @@ export default function App() {
   };
 
   const restart = () => {
-  setAllAnswers({});
-  setStep(0);
-  setResult(null);
-  setStatus("idle");
-};
+    setAllAnswers({});
+    setStep(0);
+    setResult(null);
+    setStatus("idle");
+  };
 
-
-  const review = () => setStatus("idle");   // returns to the last section; answers are preserved
+  const review = () => {
+    setStep(0);
+    setStatus("idle");
+  };
 
   if (status === "done") {
     return <Results result={result} onReview={review} onRestart={restart} />;
-  }
-
-  if (status === "done") {
-    return <pre>{JSON.stringify(result, null, 2)}</pre>;
   }
 
   return (
@@ -113,9 +123,12 @@ export default function App() {
         onSubmit={handleSubmit}
         onBack={step > 0 ? handleBack : undefined}
         submitLabel={isLast ? "Submit" : "Next"}
+        disabled={status === "submitting"}
       />
-      {status === "submitting" && <p>Submitting…</p>}
-      {status === "error" && <p>Something went wrong. Please try again.</p>}
+      {status === "submitting" && <p role="status">Calculating results…</p>}
+      {status === "error" && (
+        <p role="alert">We couldn't get your results, try again.</p>
+      )}
     </div>
   );
 }

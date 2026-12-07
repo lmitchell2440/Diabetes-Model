@@ -1,7 +1,7 @@
 import { useState } from "react";
 import NumericQuestion from "./NumericQuestion";
 import NumericUnitQuestion from "./NumericUnitQuestion";
-import MultiselectQuestion from "./MultiselectQuestion";
+import MultiselectQuestion from "./MultiSelectQuestion";
 import { isVisible, effectiveAnswers } from "./visibility";
 
 const QUESTION_COMPONENTS = {
@@ -16,6 +16,7 @@ export default function QuestionsForm({
   onSubmit,
   onBack,
   submitLabel = "Next",
+  disabled = false,
 }) {
   const [answers, setAnswers] = useState(initialAnswers);
 
@@ -26,7 +27,12 @@ export default function QuestionsForm({
   const live = effectiveAnswers(questions, answers);
   const visibleQuestions = questions.filter((q) => isVisible(q, live));
 
-  console.log("live:", live, "visible:", visibleQuestions.map((q) => q.id)); // remove once working
+  console.log(
+    "live:",
+    live,
+    "visible:",
+    visibleQuestions.map((q) => q.id),
+  ); // remove once working
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -34,19 +40,30 @@ export default function QuestionsForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      {visibleQuestions.map((q) => {
-        const Component = QUESTION_COMPONENTS[q.qtype];
-        if (!Component) {
-          console.warn(`Unknown qtype "${q.qtype}" for question ${q.id}`);
-          return null;
-        }
-        return (
-          <Component key={q.id} question={q} answers={answers} setAnswer={setAnswer} />
-        );
-      })}
-      {onBack && <button type="button" onClick={() => onBack(answers)}>Back</button>}
-      <button type="submit">{submitLabel}</button>
+    <form onSubmit={handleSubmit} aria-busy={disabled}>
+      <fieldset disabled={disabled}>
+        {visibleQuestions.map((q) => {
+          const Component = QUESTION_COMPONENTS[q.qtype];
+          if (!Component) {
+            console.warn(`Unknown qtype "${q.qtype}" for question ${q.id}`);
+            return null;
+          }
+          return (
+            <Component
+              key={q.id}
+              question={q}
+              answers={answers}
+              setAnswer={setAnswer}
+            />
+          );
+        })}
+        {onBack && (
+          <button type="button" onClick={() => onBack(answers)}>
+            Back
+          </button>
+        )}
+        <button type="submit">{submitLabel}</button>
+      </fieldset>
     </form>
   );
 }
